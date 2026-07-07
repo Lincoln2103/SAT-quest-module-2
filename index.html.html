@@ -1,0 +1,3303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAT Quest v2: 5-Level Serious Edition</title>
+  <style>
+    /*
+      ============================================================
+      SAT QUEST v2: 5-Level Serious Edition
+      A single-file browser game for SAT Math + English practice.
+      Designed for Catherine: serious learning + creative adventure.
+      ============================================================
+    */
+
+    :root {
+      --bg0: #07101f;
+      --bg1: #0d1830;
+      --panel: rgba(255, 255, 255, 0.075);
+      --panel2: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.17);
+      --border2: rgba(141, 232, 255, 0.45);
+      --text: #f5f7ff;
+      --muted: #b7c3e7;
+      --dim: #8694bd;
+      --cyan: #8de8ff;
+      --violet: #caa7ff;
+      --gold: #ffd88a;
+      --green: #8ff0b5;
+      --red: #ff9ba6;
+      --orange: #ffbd7a;
+      --shadow: 0 24px 80px rgba(0,0,0,0.35);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-height: 100%; background: var(--bg0); }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(141,232,255,0.26), transparent 28%),
+        radial-gradient(circle at 88% 16%, rgba(202,167,255,0.24), transparent 30%),
+        radial-gradient(circle at 55% 100%, rgba(255,216,138,0.14), transparent 32%),
+        linear-gradient(135deg, var(--bg0), var(--bg1) 58%, #101736);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(circle at center, black 0%, transparent 80%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb {
+      position: fixed;
+      width: 360px;
+      height: 360px;
+      border-radius: 999px;
+      filter: blur(22px);
+      opacity: 0.16;
+      z-index: 0;
+      pointer-events: none;
+      animation: drift 9s ease-in-out infinite alternate;
+    }
+    .orb.one { background: var(--cyan); left: -120px; top: 160px; }
+    .orb.two { background: var(--violet); right: -120px; bottom: 80px; animation-delay: 1.2s; }
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(30px, -26px, 0) scale(1.07); }
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    .screen {
+      display: none;
+      min-height: calc(100vh - 68px);
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.38s ease;
+    }
+    .screen.active { display: flex; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel, .hero {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.058));
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero {
+      max-width: 1040px;
+      padding: 42px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -90px;
+      bottom: -110px;
+      width: 360px;
+      height: 360px;
+      border-radius: 999px;
+      background: conic-gradient(from 180deg, rgba(141,232,255,0.36), rgba(202,167,255,0.22), rgba(255,216,138,0.28), rgba(141,232,255,0.36));
+      filter: blur(18px);
+      opacity: 0.36;
+    }
+
+    .panel { padding: 26px; }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin: 16px 0 16px;
+      max-width: 820px;
+      font-size: clamp(2.4rem, 7vw, 5.5rem);
+      line-height: 0.92;
+      letter-spacing: -0.07em;
+    }
+    h2 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      margin-bottom: 12px;
+      letter-spacing: -0.045em;
+    }
+    h3 { letter-spacing: -0.025em; }
+
+    .lead {
+      max-width: 850px;
+      color: var(--muted);
+      line-height: 1.72;
+      font-size: 1.05rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(141,232,255,0.34);
+      background: rgba(141,232,255,0.105);
+      color: #e4fbff;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      font-weight: 760;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    button { font-family: inherit; }
+
+    .btn {
+      border: 0;
+      cursor: pointer;
+      border-radius: 16px;
+      padding: 13px 18px;
+      font-weight: 900;
+      color: #05111f;
+      background: linear-gradient(135deg, var(--cyan), #fff);
+      box-shadow: 0 12px 34px rgba(141,232,255,0.22);
+      transition: transform 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 38px rgba(141,232,255,0.32);
+    }
+    .btn.secondary {
+      color: var(--text);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.09);
+      box-shadow: none;
+    }
+    .btn.good { background: linear-gradient(135deg, var(--green), #fff); }
+    .btn.danger { background: linear-gradient(135deg, var(--red), #fff); color: #1d0709; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .tiny {
+      color: var(--dim);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      margin-top: 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mini-card {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.075);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .mini-card strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 1.55rem;
+      letter-spacing: -0.05em;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .mode-card, .level-card {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .mode-card {
+      min-height: 270px;
+      cursor: pointer;
+    }
+    .mode-card:hover, .level-card.unlocked:hover {
+      transform: translateY(-4px);
+      border-color: rgba(141,232,255,0.6);
+      background: var(--panel2);
+    }
+
+    .mode-icon {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border-radius: 19px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.09);
+      font-size: 1.7rem;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.07);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 760;
+    }
+    .chip.gold { color: #fff1c9; border-color: rgba(255,216,138,0.35); background: rgba(255,216,138,0.10); }
+    .chip.green { color: #dcffe9; border-color: rgba(143,240,181,0.36); background: rgba(143,240,181,0.10); }
+    .chip.red { color: #ffe0e4; border-color: rgba(255,155,166,0.36); background: rgba(255,155,166,0.10); }
+    .chip.cyan { color: #e1fbff; border-color: rgba(141,232,255,0.36); background: rgba(141,232,255,0.10); }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .level-card {
+      min-height: 255px;
+    }
+    .level-card.locked {
+      opacity: 0.55;
+      filter: grayscale(0.25);
+    }
+    .level-num {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid var(--border);
+      font-weight: 950;
+      margin-bottom: 14px;
+    }
+    .level-card h3 { margin-bottom: 8px; }
+    .level-card p {
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.92rem;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1.2fr 2fr 1.2fr 1.2fr;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: stretch;
+    }
+    .stat-box {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.066);
+      border-radius: 18px;
+      padding: 13px 14px;
+    }
+    .stat-label {
+      color: var(--dim);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      font-weight: 800;
+    }
+    .stat-value {
+      font-weight: 950;
+      font-size: 1.08rem;
+    }
+
+    .bar-shell {
+      height: 15px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--gold));
+      transition: width 0.45s ease;
+      position: relative;
+    }
+    .bar-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.52), transparent);
+      animation: shimmer 1.7s linear infinite;
+    }
+    @keyframes shimmer {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(100%); }
+    }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 16px;
+    }
+
+    .question-card {
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(5,10,26,0.40);
+      border-radius: 22px;
+      padding: 24px;
+    }
+
+    .question-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .question-text {
+      white-space: pre-line;
+      font-size: 1.2rem;
+      line-height: 1.64;
+      margin: 10px 0 20px;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+    }
+    .answer-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text);
+      background: rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 15px 16px;
+      cursor: pointer;
+      line-height: 1.45;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .answer-btn:hover:not(:disabled) {
+      transform: translateX(4px);
+      border-color: rgba(141,232,255,0.55);
+      background: rgba(141,232,255,0.10);
+    }
+    .answer-btn.correct {
+      border-color: rgba(143,240,181,0.8);
+      background: rgba(143,240,181,0.14);
+    }
+    .answer-btn.wrong {
+      border-color: rgba(255,155,166,0.8);
+      background: rgba(255,155,166,0.14);
+    }
+    .answer-letter {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      margin-right: 10px;
+      background: rgba(255,255,255,0.10);
+      font-weight: 950;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      animation: fadeIn 0.28s ease;
+    }
+    .feedback.show { display: block; }
+    .feedback.good { border-color: rgba(143,240,181,0.44); background: rgba(143,240,181,0.105); }
+    .feedback.bad { border-color: rgba(255,155,166,0.44); background: rgba(255,155,166,0.105); }
+    .feedback-title { font-weight: 950; margin-bottom: 8px; }
+    .feedback p { color: var(--muted); line-height: 1.65; margin-bottom: 0; }
+
+    .side-panel {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.065);
+      border-radius: 22px;
+      padding: 18px;
+      align-self: start;
+    }
+    .quest-note {
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 12px;
+      font-size: 0.94rem;
+    }
+    .mission-list {
+      display: grid;
+      gap: 10px;
+    }
+    .mission {
+      padding: 12px;
+      border-radius: 15px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.88rem;
+    }
+    .mission.done {
+      border-color: rgba(143,240,181,0.36);
+      background: rgba(143,240,181,0.09);
+      color: #dcffe9;
+    }
+
+    .bottom-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .final-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .big-stat {
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--border);
+    }
+    .big-stat .num {
+      font-size: 2rem;
+      font-weight: 950;
+      letter-spacing: -0.04em;
+    }
+    .big-stat .label { color: var(--dim); font-size: 0.88rem; }
+
+    .review-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 15px;
+    }
+    .review-card {
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.062);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .review-card.mastered {
+      border-color: rgba(143,240,181,0.4);
+      background: rgba(143,240,181,0.085);
+    }
+    .review-card h4 { margin: 0 0 8px; line-height: 1.45; }
+    .review-card p { color: var(--muted); line-height: 1.55; margin: 8px 0; }
+    .review-meta {
+      color: var(--dim);
+      font-size: 0.86rem;
+      margin-bottom: 8px;
+    }
+
+    .small-btn {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 780;
+      margin-top: 6px;
+    }
+    .small-btn:hover:not(:disabled) { background: rgba(255,255,255,0.13); }
+    .small-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .empty-review {
+      padding: 18px;
+      border: 1px solid rgba(143,240,181,0.36);
+      background: rgba(143,240,181,0.10);
+      border-radius: 18px;
+      color: #e8fff0;
+      line-height: 1.55;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(5, 10, 24, 0.88);
+      border: 1px solid rgba(141,232,255,0.32);
+      color: var(--text);
+      padding: 13px 16px;
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sparkle {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--gold);
+      pointer-events: none;
+      z-index: 9;
+      animation: sparkle 750ms ease-out forwards;
+    }
+    @keyframes sparkle {
+      from { opacity: 1; transform: translate(0, 0) scale(1); }
+      to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+    }
+
+    @media (max-width: 980px) {
+      .dashboard, .mode-grid, .game-layout { grid-template-columns: 1fr; }
+      .level-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar, .final-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 620px) {
+      .app { width: min(100% - 20px, 1180px); padding: 16px 0 28px; }
+      .hero, .panel { padding: 20px; }
+      h1 { font-size: 2.55rem; }
+      h2 { font-size: 2rem; }
+      .level-grid, .stat-grid, .topbar, .final-grid { grid-template-columns: 1fr; }
+      .question-text { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+  <main class="app">
+
+    <!-- START SCREEN -->
+    <section id="startScreen" class="screen active">
+      <div class="hero">
+        <span class="tag">⚡ SAT Quest v2 · Serious Edition</span>
+        <h1>SAT Quest:<br>5-Level Challenge</h1>
+        <p class="lead">
+          A serious but fun SAT practice dashboard for Catherine. Math is the first priority,
+          especially harder Module 2-style thinking. English Booster trains vocabulary,
+          grammar, transitions, and reading logic.
+        </p>
+
+        <div class="dashboard">
+          <div class="mini-card">
+            <strong>Mission</strong>
+            <p class="lead" style="font-size:0.98rem;">
+              Build accuracy first, then speed. Every correct answer gives XP.
+              Every mistake becomes a skill to master in the Mistake Lab.
+            </p>
+            <div class="button-row">
+              <button class="btn" onclick="showScreen('modeScreen')">Start / Continue Quest</button>
+              <button class="btn secondary" onclick="openMistakeLab()">Open Mistake Lab</button>
+              <button class="btn secondary" onclick="resetProgress()">Reset Progress</button>
+            </div>
+          </div>
+          <div class="mini-card">
+            <strong id="homeXP">0 XP</strong>
+            <div class="tiny">Saved progress on this browser</div>
+            <div class="stat-grid">
+              <div><span class="chip cyan" id="homeMath">Math Lv. 1</span></div>
+              <div><span class="chip gold" id="homeEnglish">English Lv. 1</span></div>
+              <div><span class="chip green" id="homeBadges">0 badges</span></div>
+            </div>
+            <p class="tiny" style="margin-top:14px;">
+              This is not official College Board material. It is SAT-style practice built for learning and review.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE SELECTION -->
+    <section id="modeScreen" class="screen">
+      <div class="panel">
+        <span class="tag">Choose a quest path</span>
+        <h2>Math first. English steady.</h2>
+        <p class="lead">
+          Choose a mode, then clear five levels. Each level pulls from a larger question bank,
+          so replaying can give Catherine new practice.
+        </p>
+        <div class="mode-grid">
+          <article class="mode-card" onclick="selectMode('math')">
+            <div class="mode-icon">∑</div>
+            <h3>Math Module 2 Challenge</h3>
+            <p class="lead" style="font-size:0.96rem;">
+              Harder SAT-style math: algebra, functions, quadratics, geometry, data, percent traps, and problem solving.
+            </p>
+            <div class="chip-row">
+              <span class="chip cyan" id="mathCount">60 questions</span>
+              <span class="chip gold">Priority Path</span>
+              <span class="chip">5 levels</span>
+            </div>
+          </article>
+
+          <article class="mode-card" onclick="selectMode('english')">
+            <div class="mode-icon">✦</div>
+            <h3>SAT English Booster</h3>
+            <p class="lead" style="font-size:0.96rem;">
+              Vocabulary, grammar, transitions, sentence correction, concision, and reading logic.
+            </p>
+            <div class="chip-row">
+              <span class="chip cyan" id="englishCount">50 questions</span>
+              <span class="chip gold">Booster Path</span>
+              <span class="chip">5 levels</span>
+            </div>
+          </article>
+        </div>
+        <div class="button-row">
+          <button class="btn secondary" onclick="showScreen('startScreen')">Back Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEVEL MAP -->
+    <section id="levelScreen" class="screen">
+      <div class="panel">
+        <span class="tag" id="levelModeTag">Math Path</span>
+        <h2 id="levelTitle">Choose a Level</h2>
+        <p class="lead" id="levelIntro"></p>
+        <div id="levelGrid" class="level-grid"></div>
+        <div class="button-row">
+          <button class="btn secondary" onclick="showScreen('modeScreen')">Change Mode</button>
+          <button class="btn secondary" onclick="openMistakeLab()">Mistake Lab</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="gameScreen" class="screen">
+      <div class="panel">
+        <div class="topbar">
+          <div class="stat-box">
+            <div class="stat-label">Mode</div>
+            <div class="stat-value" id="hudMode">Math</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Progress Energy</div>
+            <div class="bar-shell"><div class="bar-fill" id="progressFill"></div></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Session XP</div>
+            <div class="stat-value" id="hudXP">0 XP</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Streak</div>
+            <div class="stat-value" id="hudStreak">0</div>
+          </div>
+        </div>
+
+        <div class="game-layout">
+          <div>
+            <div class="question-card">
+              <div class="question-head">
+                <span class="tag" id="gateLabel">Gate 1</span>
+                <span class="chip gold" id="difficultyLabel">Difficulty</span>
+              </div>
+              <div class="chip-row" style="margin-bottom:10px;">
+                <span class="chip cyan" id="topicLabel">Topic</span>
+                <span class="chip" id="skillLabel">Skill</span>
+                <span class="chip red" id="trapLabel">Trap</span>
+              </div>
+              <div class="question-text" id="questionText"></div>
+              <div class="answers" id="answers"></div>
+              <div class="feedback" id="feedbackBox">
+                <div class="feedback-title" id="feedbackTitle"></div>
+                <p id="feedbackText"></p>
+              </div>
+            </div>
+            <div class="bottom-actions">
+              <button class="btn secondary" onclick="returnToLevels()">Level Map</button>
+              <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Next Gate</button>
+            </div>
+          </div>
+
+          <aside class="side-panel">
+            <h3 style="margin-bottom:8px;">Quest Rules</h3>
+            <p class="quest-note">
+              Correct answers build Energy. Wrong answers go to the Mistake Lab.
+              Review mistakes to gain Focus XP.
+            </p>
+            <div class="mission-list">
+              <div class="mission" id="missionAccuracy">🎯 Aim for 80%+ accuracy</div>
+              <div class="mission" id="missionStreak">🔥 Build a 3-answer streak</div>
+              <div class="mission" id="missionReview">🧪 Turn mistakes into review data</div>
+            </div>
+            <h3 style="margin:18px 0 8px;">Badges</h3>
+            <div class="chip-row" id="badgeArea"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL SCREEN -->
+    <section id="finalScreen" class="screen">
+      <div class="panel">
+        <span class="tag">Quest Complete</span>
+        <h2 id="finalTitle">Level Complete</h2>
+        <p class="lead" id="finalMessage"></p>
+
+        <div class="final-grid">
+          <div class="big-stat"><div class="num" id="finalXP">0</div><div class="label">Session XP</div></div>
+          <div class="big-stat"><div class="num" id="finalAccuracy">0%</div><div class="label">Accuracy</div></div>
+          <div class="big-stat"><div class="num" id="finalCorrect">0/0</div><div class="label">Correct</div></div>
+          <div class="big-stat"><div class="num" id="finalUnlocked">Lv. 1</div><div class="label">Unlocked</div></div>
+        </div>
+
+        <h3>Mistake Lab: this round</h3>
+        <p class="tiny">
+          This part is important. Catherine should not just check the right answer.
+          She should understand the pattern: what trap appeared, what skill was tested, and how to avoid it next time.
+        </p>
+        <div id="roundReviewList" class="review-list"></div>
+
+        <div class="button-row">
+          <button class="btn" onclick="replayLevel()">Replay Level</button>
+          <button class="btn secondary" onclick="returnToLevels()">Level Map</button>
+          <button class="btn secondary" onclick="openMistakeLab()">Full Mistake Lab</button>
+          <button class="btn secondary" onclick="showScreen('startScreen')">Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FULL MISTAKE LAB -->
+    <section id="mistakeScreen" class="screen">
+      <div class="panel">
+        <span class="tag">🧪 Mistake Lab</span>
+        <h2>Review wrong answers without boredom</h2>
+        <p class="lead">
+          Every mistake is saved on this browser. Click “I understand now” after reading the explanation.
+          This gives Focus XP and marks the mistake as mastered.
+        </p>
+        <div class="button-row">
+          <button class="btn secondary" onclick="showScreen('startScreen')">Home</button>
+          <button class="btn secondary" onclick="showScreen('modeScreen')">Choose Mode</button>
+          <button class="btn danger" onclick="clearMistakes()">Clear Mistakes</button>
+        </div>
+        <div id="fullMistakeList" class="review-list"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       QUESTION BANK
+       Edit or add questions here.
+       Fields:
+       id, mode, level, difficulty, topic, skill, trap, text,
+       choices, answer, explanation.
+       answer uses 0=A, 1=B, 2=C, 3=D.
+       ============================================================ */
+    const questionBank = {
+  "math": [
+    {
+      "id": "M1-001",
+      "mode": "math",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Algebra",
+      "skill": "Linear equations",
+      "trap": "Sign control",
+      "text": "Solve for x:\n4x - 7 = 21",
+      "choices": [
+        "x = 6",
+        "x = 7",
+        "x = 8",
+        "x = 14"
+      ],
+      "answer": 1,
+      "explanation": "Add 7 to both sides: 4x = 28. Divide by 4, so x = 7."
+    },
+    {
+      "id": "M1-002",
+      "mode": "math",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Algebra",
+      "skill": "One-variable equations",
+      "trap": "Inverse operations",
+      "text": "If 2y + 5 = 17, what is the value of y?",
+      "choices": [
+        "5",
+        "6",
+        "8",
+        "11"
+      ],
+      "answer": 1,
+      "explanation": "Subtract 5 from both sides: 2y = 12. Divide by 2, so y = 6."
+    },
+    {
+      "id": "M1-003",
+      "mode": "math",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Algebra",
+      "skill": "Distributive property",
+      "trap": "Parentheses",
+      "text": "Solve for x:\n3(x + 2) = 24",
+      "choices": [
+        "4",
+        "6",
+        "8",
+        "10"
+      ],
+      "answer": 1,
+      "explanation": "Divide both sides by 3: x + 2 = 8. Then subtract 2, so x = 6."
+    },
+    {
+      "id": "M1-004",
+      "mode": "math",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Linear Functions",
+      "skill": "y-intercept",
+      "trap": "Reading slope-intercept form",
+      "text": "The equation of a line is y = -2x + 9. What is the y-intercept?",
+      "choices": [
+        "-2",
+        "2",
+        "9",
+        "-9"
+      ],
+      "answer": 2,
+      "explanation": "In y = mx + b, the y-intercept is b. Here b = 9."
+    },
+    {
+      "id": "M1-005",
+      "mode": "math",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Linear Functions",
+      "skill": "Slope",
+      "trap": "Change in y over change in x",
+      "text": "A line passes through (1, 4) and (5, 12). What is the slope?",
+      "choices": [
+        "1",
+        "2",
+        "4",
+        "8"
+      ],
+      "answer": 1,
+      "explanation": "Slope = (12 - 4) / (5 - 1) = 8 / 4 = 2."
+    },
+    {
+      "id": "M1-006",
+      "mode": "math",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Percentages",
+      "skill": "Percent increase",
+      "trap": "Use the original value",
+      "text": "A price increases from $60 to $75. What is the percent increase?",
+      "choices": [
+        "15%",
+        "20%",
+        "25%",
+        "30%"
+      ],
+      "answer": 2,
+      "explanation": "The increase is 15. Percent increase = 15 / 60 = 0.25 = 25%."
+    },
+    {
+      "id": "M1-007",
+      "mode": "math",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Ratios",
+      "skill": "Part-to-whole ratio",
+      "trap": "Total parts",
+      "text": "The ratio of red gems to blue gems is 3:5. There are 64 gems total. How many are red?",
+      "choices": [
+        "21",
+        "24",
+        "32",
+        "40"
+      ],
+      "answer": 1,
+      "explanation": "There are 3 + 5 = 8 total parts. Each part is 64 / 8 = 8. Red gems = 3 × 8 = 24."
+    },
+    {
+      "id": "M1-008",
+      "mode": "math",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Geometry",
+      "skill": "Area of rectangle",
+      "trap": "Divide area by known side",
+      "text": "A rectangle has area 96 square units and length 12 units. What is its width?",
+      "choices": [
+        "6",
+        "8",
+        "10",
+        "12"
+      ],
+      "answer": 1,
+      "explanation": "Area = length × width. So 96 = 12 × width. Width = 96 / 12 = 8."
+    },
+    {
+      "id": "M1-009",
+      "mode": "math",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Functions",
+      "skill": "Evaluate a function",
+      "trap": "Substitution",
+      "text": "If f(x) = x² + 2x, what is f(3)?",
+      "choices": [
+        "9",
+        "12",
+        "15",
+        "18"
+      ],
+      "answer": 2,
+      "explanation": "Substitute x = 3: f(3) = 3² + 2(3) = 9 + 6 = 15."
+    },
+    {
+      "id": "M1-010",
+      "mode": "math",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Expressions",
+      "skill": "Simplifying exponents",
+      "trap": "Cancel common factors",
+      "text": "For a > 0, which expression is equivalent to 5a² / 10a?",
+      "choices": [
+        "a/2",
+        "2a",
+        "5a",
+        "a²/2"
+      ],
+      "answer": 0,
+      "explanation": "5/10 = 1/2, and a²/a = a. So the expression becomes a/2."
+    },
+    {
+      "id": "M1-011",
+      "mode": "math",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Data Analysis",
+      "skill": "Mean",
+      "trap": "Use total sum",
+      "text": "The mean of 4, 8, 10, and x is 9. What is x?",
+      "choices": [
+        "12",
+        "14",
+        "16",
+        "18"
+      ],
+      "answer": 1,
+      "explanation": "Four numbers with mean 9 have total 4 × 9 = 36. The known numbers sum to 22. So x = 36 - 22 = 14."
+    },
+    {
+      "id": "M1-012",
+      "mode": "math",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Geometry",
+      "skill": "Triangle angle sum",
+      "trap": "Angles add to 180",
+      "text": "A triangle has angles 40° and 65°. What is the third angle?",
+      "choices": [
+        "65°",
+        "70°",
+        "75°",
+        "85°"
+      ],
+      "answer": 2,
+      "explanation": "Angles in a triangle add to 180°. The third angle is 180 - 40 - 65 = 75°."
+    },
+    {
+      "id": "M2-001",
+      "mode": "math",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Algebra",
+      "skill": "Rewrite linear equation",
+      "trap": "Solve for y carefully",
+      "text": "Which equation is equivalent to 2x + 3y = 18?",
+      "choices": [
+        "y = 6 - (2/3)x",
+        "y = 18 - 2x",
+        "y = (2/3)x + 6",
+        "y = 3x - 18"
+      ],
+      "answer": 0,
+      "explanation": "Subtract 2x: 3y = 18 - 2x. Divide by 3: y = 6 - (2/3)x."
+    },
+    {
+      "id": "M2-002",
+      "mode": "math",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Systems",
+      "skill": "Solve by adding",
+      "trap": "Combine equations",
+      "text": "If x + y = 12 and x - y = 4, what is x?",
+      "choices": [
+        "4",
+        "6",
+        "8",
+        "12"
+      ],
+      "answer": 2,
+      "explanation": "Add the equations: 2x = 16. Divide by 2, so x = 8."
+    },
+    {
+      "id": "M2-003",
+      "mode": "math",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Functions",
+      "skill": "Solve from function value",
+      "trap": "Work backward",
+      "text": "If g(x) = 3x - 5 and g(k) = 16, what is k?",
+      "choices": [
+        "5",
+        "6",
+        "7",
+        "9"
+      ],
+      "answer": 2,
+      "explanation": "Set 3k - 5 = 16. Add 5: 3k = 21. Divide by 3, so k = 7."
+    },
+    {
+      "id": "M2-004",
+      "mode": "math",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Linear Functions",
+      "skill": "Equation from two points",
+      "trap": "Find slope then intercept",
+      "text": "A line passes through (0, 3) and (4, 11). Which equation represents the line?",
+      "choices": [
+        "y = 2x + 3",
+        "y = 3x + 2",
+        "y = 4x + 3",
+        "y = 2x - 3"
+      ],
+      "answer": 0,
+      "explanation": "The slope is (11 - 3)/(4 - 0) = 2. Since the line passes through (0, 3), the y-intercept is 3. So y = 2x + 3."
+    },
+    {
+      "id": "M2-005",
+      "mode": "math",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Percentages",
+      "skill": "Discounts",
+      "trap": "Sale price is not the discount",
+      "text": "A book is sold for $32 after a 20% discount. What was the original price?",
+      "choices": [
+        "$36",
+        "$38",
+        "$40",
+        "$42"
+      ],
+      "answer": 2,
+      "explanation": "After a 20% discount, the sale price is 80% of the original. So 0.8p = 32, and p = 40."
+    },
+    {
+      "id": "M2-006",
+      "mode": "math",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Advanced Math",
+      "skill": "Expand binomials",
+      "trap": "Middle term",
+      "text": "Which expression is equivalent to (x + 3)(x - 4)?",
+      "choices": [
+        "x² - x - 12",
+        "x² + x - 12",
+        "x² - 7x - 12",
+        "x² - x + 12"
+      ],
+      "answer": 0,
+      "explanation": "Multiply: x² - 4x + 3x - 12 = x² - x - 12."
+    },
+    {
+      "id": "M2-007",
+      "mode": "math",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Advanced Math",
+      "skill": "Square roots",
+      "trap": "Two solutions",
+      "text": "If x² = 49, what are the possible values of x?",
+      "choices": [
+        "7 only",
+        "-7 only",
+        "7 and -7",
+        "49 and -49"
+      ],
+      "answer": 2,
+      "explanation": "Both 7² and (-7)² equal 49. So x = 7 or x = -7."
+    },
+    {
+      "id": "M2-008",
+      "mode": "math",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Exponents",
+      "skill": "Powers of 2",
+      "trap": "Recognize repeated doubling",
+      "text": "If 2^x = 32, what is x?",
+      "choices": [
+        "4",
+        "5",
+        "6",
+        "8"
+      ],
+      "answer": 1,
+      "explanation": "32 = 2 × 2 × 2 × 2 × 2 = 2^5, so x = 5."
+    },
+    {
+      "id": "M2-009",
+      "mode": "math",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Data Analysis",
+      "skill": "Median",
+      "trap": "Middle value",
+      "text": "What is the median of the data set 2, 3, 7, 10, 12?",
+      "choices": [
+        "3",
+        "7",
+        "8",
+        "10"
+      ],
+      "answer": 1,
+      "explanation": "The numbers are already in order. The middle value is 7."
+    },
+    {
+      "id": "M2-010",
+      "mode": "math",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Probability",
+      "skill": "Simple probability",
+      "trap": "Favorable over total",
+      "text": "A bag has 5 red crystals and 3 blue crystals. If one crystal is chosen at random, what is the probability it is red?",
+      "choices": [
+        "3/8",
+        "5/8",
+        "5/3",
+        "1/5"
+      ],
+      "answer": 1,
+      "explanation": "There are 8 total crystals and 5 are red. Probability = 5/8."
+    },
+    {
+      "id": "M2-011",
+      "mode": "math",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Percentages",
+      "skill": "Find whole from percent",
+      "trap": "Convert percent to decimal",
+      "text": "30% of n is 18. What is n?",
+      "choices": [
+        "48",
+        "54",
+        "60",
+        "72"
+      ],
+      "answer": 2,
+      "explanation": "30% is 0.30. So 0.30n = 18. Divide by 0.30 to get n = 60."
+    },
+    {
+      "id": "M2-012",
+      "mode": "math",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Geometry",
+      "skill": "Volume of rectangular prism",
+      "trap": "Multiply all dimensions",
+      "text": "A rectangular prism has length 3, width 4, and height 5. What is its volume?",
+      "choices": [
+        "12",
+        "20",
+        "47",
+        "60"
+      ],
+      "answer": 3,
+      "explanation": "Volume = length × width × height = 3 × 4 × 5 = 60."
+    },
+    {
+      "id": "M3-001",
+      "mode": "math",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Advanced Math",
+      "skill": "Factor quadratics",
+      "trap": "Find two numbers with product and sum",
+      "text": "What are the solutions to x² - 6x + 8 = 0?",
+      "choices": [
+        "x = 1 and x = 8",
+        "x = 2 and x = 4",
+        "x = -2 and x = -4",
+        "x = 3 and x = 5"
+      ],
+      "answer": 1,
+      "explanation": "Factor: x² - 6x + 8 = (x - 2)(x - 4). So x = 2 or x = 4."
+    },
+    {
+      "id": "M3-002",
+      "mode": "math",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Functions",
+      "skill": "Zeros from vertex form",
+      "trap": "Set function equal to zero",
+      "text": "The function h is defined by h(x) = (x + 1)² - 9. What are the zeros of h?",
+      "choices": [
+        "x = 1 and x = 9",
+        "x = 2 and x = -4",
+        "x = -1 and x = 9",
+        "x = -2 and x = 4"
+      ],
+      "answer": 1,
+      "explanation": "Set h(x) = 0: (x + 1)² - 9 = 0, so (x + 1)² = 9. Then x + 1 = 3 or -3, so x = 2 or -4."
+    },
+    {
+      "id": "M3-003",
+      "mode": "math",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Exponential Models",
+      "skill": "Percent growth",
+      "trap": "Growth factor",
+      "text": "A population starts at 200 and increases by 10% after one year. What is the population after one year?",
+      "choices": [
+        "210",
+        "220",
+        "240",
+        "300"
+      ],
+      "answer": 1,
+      "explanation": "A 10% increase means multiply by 1.10. 200 × 1.10 = 220."
+    },
+    {
+      "id": "M3-004",
+      "mode": "math",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Systems",
+      "skill": "Solve two equations",
+      "trap": "Eliminate y",
+      "text": "If 3x + y = 11 and x - y = 1, what is the value of x + y?",
+      "choices": [
+        "3",
+        "4",
+        "5",
+        "7"
+      ],
+      "answer": 2,
+      "explanation": "Add the equations: 4x = 12, so x = 3. Then x - y = 1 gives 3 - y = 1, so y = 2. Therefore x + y = 5."
+    },
+    {
+      "id": "M3-005",
+      "mode": "math",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Geometry",
+      "skill": "Circle area",
+      "trap": "Use radius, not diameter",
+      "text": "A circle has diameter 10. What is its area?",
+      "choices": [
+        "10π",
+        "20π",
+        "25π",
+        "100π"
+      ],
+      "answer": 2,
+      "explanation": "The radius is half the diameter, so r = 5. Area = πr² = 25π."
+    },
+    {
+      "id": "M3-006",
+      "mode": "math",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Geometry",
+      "skill": "Similar figures",
+      "trap": "Area scale factor is squared",
+      "text": "Two similar triangles have corresponding side lengths in a ratio of 1:3. What is the ratio of their areas?",
+      "choices": [
+        "1:3",
+        "1:6",
+        "1:9",
+        "3:9"
+      ],
+      "answer": 2,
+      "explanation": "Area changes by the square of the side scale factor. Since the side ratio is 1:3, the area ratio is 1²:3² = 1:9."
+    },
+    {
+      "id": "M3-007",
+      "mode": "math",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Linear Functions",
+      "skill": "Point on a line",
+      "trap": "Substitute coordinates",
+      "text": "The point (a, 6) lies on the line y = 2x - 4. What is a?",
+      "choices": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": 2,
+      "explanation": "Substitute y = 6 and x = a: 6 = 2a - 4. Then 10 = 2a, so a = 5."
+    },
+    {
+      "id": "M3-008",
+      "mode": "math",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Data Analysis",
+      "skill": "Mean after removing a value",
+      "trap": "Use total sum first",
+      "text": "The average of 5 numbers is 12. If the number 18 is removed, what is the average of the remaining 4 numbers?",
+      "choices": [
+        "9.5",
+        "10.5",
+        "11",
+        "12"
+      ],
+      "answer": 1,
+      "explanation": "The original total is 5 × 12 = 60. Remove 18: 60 - 18 = 42. The new average is 42 / 4 = 10.5."
+    },
+    {
+      "id": "M3-009",
+      "mode": "math",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Algebra",
+      "skill": "Decimal equations",
+      "trap": "Do not fear decimals",
+      "text": "Solve for x:\n0.2x + 0.3 = 1.7",
+      "choices": [
+        "5",
+        "6",
+        "7",
+        "8"
+      ],
+      "answer": 2,
+      "explanation": "Subtract 0.3: 0.2x = 1.4. Divide by 0.2, so x = 7."
+    },
+    {
+      "id": "M3-010",
+      "mode": "math",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Quadratics",
+      "skill": "Vertex x-coordinate",
+      "trap": "Complete the square or use formula",
+      "text": "For the parabola y = x² - 4x + 1, what is the x-coordinate of the vertex?",
+      "choices": [
+        "-4",
+        "-2",
+        "2",
+        "4"
+      ],
+      "answer": 2,
+      "explanation": "For y = ax² + bx + c, the vertex x-coordinate is -b/(2a). Here a = 1 and b = -4, so x = 4/2 = 2."
+    },
+    {
+      "id": "M3-011",
+      "mode": "math",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Linear Models",
+      "skill": "Solve from model",
+      "trap": "Separate starting value and rate",
+      "text": "A model is P = 50 + 12t. When P = 146, what is t?",
+      "choices": [
+        "6",
+        "7",
+        "8",
+        "9"
+      ],
+      "answer": 2,
+      "explanation": "Set 50 + 12t = 146. Subtract 50: 12t = 96. Divide by 12, so t = 8."
+    },
+    {
+      "id": "M3-012",
+      "mode": "math",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Linear Functions",
+      "skill": "Identify equation from pattern",
+      "trap": "Find slope and intercept",
+      "text": "A function has values f(1)=5, f(2)=8, and f(3)=11. Which equation fits this linear pattern?",
+      "choices": [
+        "f(x)=2x+3",
+        "f(x)=3x+2",
+        "f(x)=5x",
+        "f(x)=x+4"
+      ],
+      "answer": 1,
+      "explanation": "Each time x increases by 1, f(x) increases by 3, so the slope is 3. Since f(1)=5, the equation is f(x)=3x+2."
+    },
+    {
+      "id": "M4-001",
+      "mode": "math",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Advanced Math",
+      "skill": "Absolute value equations",
+      "trap": "Two possible cases",
+      "text": "If |x - 2| = 5, what are the possible values of x?",
+      "choices": [
+        "7 only",
+        "-3 only",
+        "7 and -3",
+        "3 and -7"
+      ],
+      "answer": 2,
+      "explanation": "x - 2 can equal 5 or -5. So x = 7 or x = -3."
+    },
+    {
+      "id": "M4-002",
+      "mode": "math",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Percentages",
+      "skill": "Reverse percent change",
+      "trap": "New base after decrease",
+      "text": "A price decreases from $50 to $30. By what percent must $30 increase to return to $50?",
+      "choices": [
+        "40%",
+        "50%",
+        "66 2/3%",
+        "80%"
+      ],
+      "answer": 2,
+      "explanation": "The increase needed is 20. The new base is 30, so 20/30 = 2/3 = 66 2/3%."
+    },
+    {
+      "id": "M4-003",
+      "mode": "math",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Rational Equations",
+      "skill": "Solve reciprocal equation",
+      "trap": "Use the denominator correctly",
+      "text": "If 1/(x + 2) = 1/5, what is x?",
+      "choices": [
+        "2",
+        "3",
+        "5",
+        "7"
+      ],
+      "answer": 1,
+      "explanation": "Since the fractions are equal and the numerators are both 1, x + 2 = 5. So x = 3."
+    },
+    {
+      "id": "M4-004",
+      "mode": "math",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Rational Expressions",
+      "skill": "Simplify by factoring",
+      "trap": "Excluded value",
+      "text": "For x ≠ 3, which expression is equivalent to (x² - 9)/(x - 3)?",
+      "choices": [
+        "x - 3",
+        "x + 3",
+        "x² + 3",
+        "x - 9"
+      ],
+      "answer": 1,
+      "explanation": "Factor the numerator: x² - 9 = (x - 3)(x + 3). Cancel x - 3, so the expression becomes x + 3."
+    },
+    {
+      "id": "M4-005",
+      "mode": "math",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Functions",
+      "skill": "Function composition-like substitution",
+      "trap": "Substitute x + 3 as the input",
+      "text": "If f(x) = 2x + 1, which expression is equal to f(x + 3)?",
+      "choices": [
+        "2x + 4",
+        "2x + 7",
+        "2x + 9",
+        "5x + 1"
+      ],
+      "answer": 1,
+      "explanation": "Replace x with x + 3: f(x + 3) = 2(x + 3) + 1 = 2x + 7."
+    },
+    {
+      "id": "M4-006",
+      "mode": "math",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Linear Functions",
+      "skill": "Parallel lines",
+      "trap": "Rewrite in slope-intercept form",
+      "text": "A line is parallel to 4x - 2y = 8. What is the slope of the line?",
+      "choices": [
+        "-4",
+        "-2",
+        "2",
+        "4"
+      ],
+      "answer": 2,
+      "explanation": "Rewrite: 4x - 2y = 8 → -2y = -4x + 8 → y = 2x - 4. The slope is 2. Parallel lines have the same slope."
+    },
+    {
+      "id": "M4-007",
+      "mode": "math",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Data Analysis",
+      "skill": "Range",
+      "trap": "Maximum minus minimum",
+      "text": "What is the range of the data set 4, 6, 9, 13, 20?",
+      "choices": [
+        "9",
+        "13",
+        "16",
+        "20"
+      ],
+      "answer": 2,
+      "explanation": "Range = maximum - minimum = 20 - 4 = 16."
+    },
+    {
+      "id": "M4-008",
+      "mode": "math",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Geometry/Trig",
+      "skill": "Sine ratio",
+      "trap": "Opposite over hypotenuse",
+      "text": "In a right triangle, an angle θ has opposite side 3 and hypotenuse 5. What is sin θ?",
+      "choices": [
+        "3/5",
+        "4/5",
+        "3/4",
+        "5/3"
+      ],
+      "answer": 0,
+      "explanation": "Sine = opposite / hypotenuse. So sin θ = 3/5."
+    },
+    {
+      "id": "M4-009",
+      "mode": "math",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Word Problems",
+      "skill": "Translate words to equation",
+      "trap": "Order of operations in words",
+      "text": "Three less than twice a number is 17. What is the number?",
+      "choices": [
+        "7",
+        "8.5",
+        "10",
+        "20"
+      ],
+      "answer": 2,
+      "explanation": "Three less than twice n is 2n - 3. Set 2n - 3 = 17. Then 2n = 20, so n = 10."
+    },
+    {
+      "id": "M4-010",
+      "mode": "math",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Geometry",
+      "skill": "Area percent change",
+      "trap": "Square the side change",
+      "text": "The side length of a square increases by 50%. By what percent does its area increase?",
+      "choices": [
+        "50%",
+        "75%",
+        "100%",
+        "125%"
+      ],
+      "answer": 3,
+      "explanation": "A 50% increase makes the side 1.5 times as long. Area is multiplied by 1.5² = 2.25, which is a 125% increase."
+    },
+    {
+      "id": "M4-011",
+      "mode": "math",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Quadratics",
+      "skill": "Discriminant",
+      "trap": "One real solution means discriminant zero",
+      "text": "The equation x² + bx + 16 = 0 has exactly one real solution. Which could be the value of b?",
+      "choices": [
+        "4",
+        "6",
+        "8 or -8",
+        "16 only"
+      ],
+      "answer": 2,
+      "explanation": "One real solution means b² - 4(1)(16) = 0. So b² = 64, and b = 8 or -8."
+    },
+    {
+      "id": "M4-012",
+      "mode": "math",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Ratios",
+      "skill": "Direct variation",
+      "trap": "Find constant of variation",
+      "text": "If y varies directly with x and y = 15 when x = 3, what is y when x = 8?",
+      "choices": [
+        "24",
+        "30",
+        "36",
+        "40"
+      ],
+      "answer": 3,
+      "explanation": "Direct variation means y = kx. Since 15 = 3k, k = 5. When x = 8, y = 5 × 8 = 40."
+    },
+    {
+      "id": "M5-001",
+      "mode": "math",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Quadratics",
+      "skill": "Build equation from roots",
+      "trap": "Signs of roots",
+      "text": "A quadratic equation has roots 3 and 7 and leading coefficient 1. Which equation could represent it?",
+      "choices": [
+        "x² + 10x + 21 = 0",
+        "x² - 10x + 21 = 0",
+        "x² - 4x + 21 = 0",
+        "x² + 4x - 21 = 0"
+      ],
+      "answer": 1,
+      "explanation": "Roots 3 and 7 give factors (x - 3)(x - 7). Multiply to get x² - 10x + 21 = 0."
+    },
+    {
+      "id": "M5-002",
+      "mode": "math",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Linear Functions",
+      "skill": "Build linear function",
+      "trap": "Use two function values",
+      "text": "If f(x) = ax + b, f(2) = 7, and f(5) = 16, what is f(x)?",
+      "choices": [
+        "f(x)=2x+3",
+        "f(x)=3x+1",
+        "f(x)=4x-1",
+        "f(x)=5x-3"
+      ],
+      "answer": 1,
+      "explanation": "The slope is (16 - 7)/(5 - 2) = 9/3 = 3. So f(x)=3x+b. Use f(2)=7: 6+b=7, so b=1."
+    },
+    {
+      "id": "M5-003",
+      "mode": "math",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Rational Equations",
+      "skill": "Solve proportion",
+      "trap": "Cross multiply carefully",
+      "text": "Solve for x:\n(x - 1)/(x + 2) = 3/4",
+      "choices": [
+        "5",
+        "7",
+        "10",
+        "12"
+      ],
+      "answer": 2,
+      "explanation": "Cross multiply: 4(x - 1) = 3(x + 2). So 4x - 4 = 3x + 6, and x = 10."
+    },
+    {
+      "id": "M5-004",
+      "mode": "math",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Data Analysis",
+      "skill": "Mean with added value",
+      "trap": "New number of values",
+      "text": "A data set of 6 numbers has mean 14. A seventh number, x, is added, and the new mean is 16. What is x?",
+      "choices": [
+        "24",
+        "26",
+        "28",
+        "30"
+      ],
+      "answer": 2,
+      "explanation": "Original total = 6 × 14 = 84. New total = 7 × 16 = 112. So x = 112 - 84 = 28."
+    },
+    {
+      "id": "M5-005",
+      "mode": "math",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Geometry",
+      "skill": "Circle area from circumference",
+      "trap": "Find radius first",
+      "text": "A circle has circumference 18π. What is its area?",
+      "choices": [
+        "18π",
+        "36π",
+        "81π",
+        "324π"
+      ],
+      "answer": 2,
+      "explanation": "Circumference = 2πr. So 2πr = 18π, meaning r = 9. Area = πr² = 81π."
+    },
+    {
+      "id": "M5-006",
+      "mode": "math",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Exponential Models",
+      "skill": "Interpret growth factor",
+      "trap": "1.08 means 8%, not 108%",
+      "text": "A model is P = 500(1.08)^t. What does 1.08 represent?",
+      "choices": [
+        "A decrease of 8% each time period",
+        "An increase of 8% each time period",
+        "An increase of 80% each time period",
+        "The starting amount"
+      ],
+      "answer": 1,
+      "explanation": "A growth factor of 1.08 means the amount becomes 108% of the previous amount, which is an 8% increase."
+    },
+    {
+      "id": "M5-007",
+      "mode": "math",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Ratios",
+      "skill": "Combine ratios",
+      "trap": "Cancel the middle variable",
+      "text": "If a/b = 3/4 and b/c = 5/6, what is a/c?",
+      "choices": [
+        "5/8",
+        "8/5",
+        "15/10",
+        "9/24"
+      ],
+      "answer": 0,
+      "explanation": "Multiply the ratios: (a/b)(b/c) = a/c = (3/4)(5/6) = 15/24 = 5/8."
+    },
+    {
+      "id": "M5-008",
+      "mode": "math",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Quadratics",
+      "skill": "Repeated root",
+      "trap": "Positive repeated root affects sign of p",
+      "text": "The quadratic x² + px + 36 has exactly one real solution, and that solution is positive. What is p?",
+      "choices": [
+        "-12",
+        "-6",
+        "6",
+        "12"
+      ],
+      "answer": 0,
+      "explanation": "If the repeated solution is positive 6, the factor is (x - 6)² = x² - 12x + 36. So p = -12."
+    },
+    {
+      "id": "M5-009",
+      "mode": "math",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Systems",
+      "skill": "Linear-quadratic intersection",
+      "trap": "Solve by substitution",
+      "text": "How many intersection points do the graphs y = x² and y = 2x + 3 have?",
+      "choices": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 2,
+      "explanation": "Set x² = 2x + 3. Then x² - 2x - 3 = 0, which factors as (x - 3)(x + 1). There are two x-values, so two intersections."
+    },
+    {
+      "id": "M5-010",
+      "mode": "math",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Functions",
+      "skill": "Vertical transformations",
+      "trap": "Function notation meaning",
+      "text": "If g(x) = f(x) + 4, how is the graph of g related to the graph of f?",
+      "choices": [
+        "Shifted left 4",
+        "Shifted right 4",
+        "Shifted up 4",
+        "Shifted down 4"
+      ],
+      "answer": 2,
+      "explanation": "Adding 4 outside the function raises every y-value by 4. The graph shifts up 4."
+    },
+    {
+      "id": "M5-011",
+      "mode": "math",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Systems",
+      "skill": "Substitution",
+      "trap": "Use given y directly",
+      "text": "If 5x + 2y = 30 and y = 5, what is x?",
+      "choices": [
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "answer": 2,
+      "explanation": "Substitute y = 5: 5x + 10 = 30. Then 5x = 20, so x = 4."
+    },
+    {
+      "id": "M5-012",
+      "mode": "math",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Linear Functions",
+      "skill": "Rate of change",
+      "trap": "Slope from change statement",
+      "text": "For a linear function, when x increases by 3, y decreases by 12. What is the slope?",
+      "choices": [
+        "-4",
+        "-3",
+        "3",
+        "4"
+      ],
+      "answer": 0,
+      "explanation": "Slope = change in y / change in x = -12 / 3 = -4."
+    }
+  ],
+  "english": [
+    {
+      "id": "E1-001",
+      "mode": "english",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Vocabulary",
+      "skill": "Word meaning in context",
+      "trap": "Choose meaning, not sound",
+      "text": "The guide gave a concise answer, so everyone understood quickly. In this sentence, “concise” most nearly means:",
+      "choices": [
+        "short and clear",
+        "angry and loud",
+        "old and traditional",
+        "funny and strange"
+      ],
+      "answer": 0,
+      "explanation": "Concise means brief and clear, without extra words."
+    },
+    {
+      "id": "E1-002",
+      "mode": "english",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Grammar",
+      "skill": "Subject-verb agreement",
+      "trap": "Prepositional phrase distractor",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "The list of books are on the desk.",
+        "The list of books is on the desk.",
+        "The list of books were on the desk.",
+        "The list of books have on the desk."
+      ],
+      "answer": 1,
+      "explanation": "The subject is “list,” which is singular. The correct verb is “is.”"
+    },
+    {
+      "id": "E1-003",
+      "mode": "english",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Grammar",
+      "skill": "Its vs. it's",
+      "trap": "Possessive vs contraction",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "The robot moved it's arm slowly.",
+        "The robot moved its arm slowly.",
+        "The robot moved its' arm slowly.",
+        "The robot moved it is arm slowly."
+      ],
+      "answer": 1,
+      "explanation": "“Its” shows possession. “It’s” means “it is.” The robot moved its arm."
+    },
+    {
+      "id": "E1-004",
+      "mode": "english",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Punctuation",
+      "skill": "Introductory clause comma",
+      "trap": "Comma after dependent clause",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "After the lesson ended Catherine reviewed her notes.",
+        "After the lesson ended, Catherine reviewed her notes.",
+        "After, the lesson ended Catherine reviewed her notes.",
+        "After the lesson, ended Catherine reviewed her notes."
+      ],
+      "answer": 1,
+      "explanation": "When a sentence starts with an introductory phrase or clause, use a comma before the main idea."
+    },
+    {
+      "id": "E1-005",
+      "mode": "english",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Transitions",
+      "skill": "Cause and effect",
+      "trap": "Result transition",
+      "text": "Maya practiced every day. _____, her score improved.",
+      "choices": [
+        "However",
+        "Therefore",
+        "For example",
+        "In contrast"
+      ],
+      "answer": 1,
+      "explanation": "The second sentence is the result of the first. “Therefore” shows result."
+    },
+    {
+      "id": "E1-006",
+      "mode": "english",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Vocabulary",
+      "skill": "Word meaning in context",
+      "trap": "Tone clue",
+      "text": "Leo was reluctant to speak first because he was not sure his answer was correct. “Reluctant” most nearly means:",
+      "choices": [
+        "unwilling or hesitant",
+        "very excited",
+        "completely certain",
+        "careless"
+      ],
+      "answer": 0,
+      "explanation": "Reluctant means not willing or hesitant to do something."
+    },
+    {
+      "id": "E1-007",
+      "mode": "english",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Punctuation",
+      "skill": "Compound sentence",
+      "trap": "Comma + FANBOYS",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "I finished my homework and, I submitted it.",
+        "I finished my homework, and I submitted it.",
+        "I finished my homework, I submitted it.",
+        "I finished my homework and I, submitted it."
+      ],
+      "answer": 1,
+      "explanation": "Two complete sentences can be joined with a comma plus a coordinating conjunction like “and.”"
+    },
+    {
+      "id": "E1-008",
+      "mode": "english",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Grammar",
+      "skill": "There/their/they're",
+      "trap": "Common homophones",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "Their going to review the test.",
+        "There going to review the test.",
+        "They're going to review the test.",
+        "Theyre going to review the test."
+      ],
+      "answer": 2,
+      "explanation": "“They’re” means “they are.” The sentence means “They are going to review the test.”"
+    },
+    {
+      "id": "E1-009",
+      "mode": "english",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Sentence Boundaries",
+      "skill": "Avoid comma splice",
+      "trap": "Two complete thoughts",
+      "text": "Choose the best sentence.",
+      "choices": [
+        "The experiment failed, the team revised the plan.",
+        "The experiment failed, so the team revised the plan.",
+        "The experiment failed the team revised the plan.",
+        "The experiment failed, revised the plan."
+      ],
+      "answer": 1,
+      "explanation": "Two complete thoughts need proper connection. “So” clearly shows result."
+    },
+    {
+      "id": "E1-010",
+      "mode": "english",
+      "level": 1,
+      "difficulty": 1,
+      "topic": "Grammar",
+      "skill": "Fewer vs. less",
+      "trap": "Countable nouns",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "Catherine made less mistakes this time.",
+        "Catherine made fewer mistakes this time.",
+        "Catherine made little mistakes this time.",
+        "Catherine made much mistakes this time."
+      ],
+      "answer": 1,
+      "explanation": "Use “fewer” with countable things like mistakes."
+    },
+    {
+      "id": "E2-001",
+      "mode": "english",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Transitions",
+      "skill": "Contrast",
+      "trap": "Beautiful but expensive",
+      "text": "The design looked beautiful. _____, it was too expensive to produce.",
+      "choices": [
+        "However",
+        "Therefore",
+        "Similarly",
+        "For instance"
+      ],
+      "answer": 0,
+      "explanation": "The ideas contrast: beautiful but too expensive. “However” shows contrast."
+    },
+    {
+      "id": "E2-002",
+      "mode": "english",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Modifiers",
+      "skill": "Clear modifier",
+      "trap": "Who is doing the action?",
+      "text": "Choose the clearest sentence.",
+      "choices": [
+        "Reading the article, the main idea became clear to Maya.",
+        "Reading the article, Maya understood the main idea.",
+        "The main idea, reading the article, became clear.",
+        "Maya’s main idea read the article clearly."
+      ],
+      "answer": 1,
+      "explanation": "Maya is the person reading. The modifier should clearly describe Maya."
+    },
+    {
+      "id": "E2-003",
+      "mode": "english",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Pronoun Clarity",
+      "skill": "Clear reference",
+      "trap": "Ambiguous she/her",
+      "text": "Choose the clearest sentence.",
+      "choices": [
+        "When Lena called Sarah, she was excited.",
+        "Lena was excited when she called Sarah.",
+        "She was excited when Lena called Sarah.",
+        "When she called her, she was excited."
+      ],
+      "answer": 1,
+      "explanation": "This sentence clearly shows that Lena was excited."
+    },
+    {
+      "id": "E2-004",
+      "mode": "english",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Punctuation",
+      "skill": "Colon use",
+      "trap": "Independent clause before colon",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "Catherine needed three tools: a notebook, a timer, and a calm mind.",
+        "Catherine needed: a notebook, a timer, and a calm mind.",
+        "Catherine needed three tools, a notebook, a timer, and a calm mind.",
+        "Catherine needed three tools; a notebook, a timer, and a calm mind."
+      ],
+      "answer": 0,
+      "explanation": "A colon can introduce a list after a complete sentence."
+    },
+    {
+      "id": "E2-005",
+      "mode": "english",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Punctuation",
+      "skill": "Semicolon",
+      "trap": "Join two complete sentences",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "The passage was short; it was difficult.",
+        "The passage was short, it was difficult.",
+        "The passage was short; and it was difficult.",
+        "The passage was short it was difficult."
+      ],
+      "answer": 0,
+      "explanation": "A semicolon can join two closely related complete sentences."
+    },
+    {
+      "id": "E2-006",
+      "mode": "english",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Vocabulary",
+      "skill": "Word meaning in context",
+      "trap": "Academic adjective",
+      "text": "The engineer was meticulous, checking every small part of the machine. “Meticulous” most nearly means:",
+      "choices": [
+        "careful and detailed",
+        "fast and careless",
+        "angry and impatient",
+        "simple and plain"
+      ],
+      "answer": 0,
+      "explanation": "Meticulous means very careful and focused on details."
+    },
+    {
+      "id": "E2-007",
+      "mode": "english",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Style",
+      "skill": "Concision",
+      "trap": "Avoid wordiness",
+      "text": "Choose the most concise sentence.",
+      "choices": [
+        "Due to the fact that the train was late, we missed the meeting.",
+        "Because the train was late, we missed the meeting.",
+        "The reason we missed the meeting was because the train was late.",
+        "In light of the fact that the train was late, we missed the meeting."
+      ],
+      "answer": 1,
+      "explanation": "“Because the train was late” is clear and concise."
+    },
+    {
+      "id": "E2-008",
+      "mode": "english",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Grammar",
+      "skill": "Parallel structure",
+      "trap": "Keep forms consistent",
+      "text": "Choose the best sentence.",
+      "choices": [
+        "The class teaches students to read, analyzing, and revision.",
+        "The class teaches students reading, to analyze, and revise.",
+        "The class teaches students to read, to analyze, and to revise.",
+        "The class teaches students to reading, analyzing, and revise."
+      ],
+      "answer": 2,
+      "explanation": "The three items use the same structure: to read, to analyze, and to revise."
+    },
+    {
+      "id": "E2-009",
+      "mode": "english",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Transitions",
+      "skill": "Example",
+      "trap": "Support with example",
+      "text": "Many smells can trigger migraines. _____, perfume and gasoline may cause pain for some people.",
+      "choices": [
+        "However",
+        "For example",
+        "Therefore",
+        "In contrast"
+      ],
+      "answer": 1,
+      "explanation": "The second sentence gives examples, so “For example” fits."
+    },
+    {
+      "id": "E2-010",
+      "mode": "english",
+      "level": 2,
+      "difficulty": 2,
+      "topic": "Reading Logic",
+      "skill": "Conclusion",
+      "trap": "Match the main idea",
+      "text": "A paragraph says that practice helps students notice patterns, reduce careless mistakes, and build confidence. Which conclusion fits best?",
+      "choices": [
+        "Practice is useful because it builds stronger test habits.",
+        "Some students dislike long exams.",
+        "Patterns can appear in art and music.",
+        "Confidence is not related to learning."
+      ],
+      "answer": 0,
+      "explanation": "The paragraph lists benefits of practice, so the best conclusion summarizes that practice builds better habits."
+    },
+    {
+      "id": "E3-001",
+      "mode": "english",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Transitions",
+      "skill": "Addition",
+      "trap": "Add a related point",
+      "text": "The museum preserved ancient paintings. _____, it created digital copies so more people could study them online.",
+      "choices": [
+        "In addition",
+        "However",
+        "Instead",
+        "Nevertheless"
+      ],
+      "answer": 0,
+      "explanation": "The second sentence adds another related action. “In addition” fits."
+    },
+    {
+      "id": "E3-002",
+      "mode": "english",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Vocabulary",
+      "skill": "Word meaning in context",
+      "trap": "Academic context clue",
+      "text": "The instructions were ambiguous, so different students understood them in different ways. “Ambiguous” most nearly means:",
+      "choices": [
+        "unclear",
+        "simple",
+        "strict",
+        "familiar"
+      ],
+      "answer": 0,
+      "explanation": "Ambiguous means unclear or having more than one possible meaning."
+    },
+    {
+      "id": "E3-003",
+      "mode": "english",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Grammar",
+      "skill": "Subject-verb agreement",
+      "trap": "Compound subject with neither/nor",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "Neither the notes nor the outline are finished.",
+        "Neither the notes nor the outline is finished.",
+        "Neither the notes nor the outline were finished.",
+        "Neither the notes nor the outline have finished."
+      ],
+      "answer": 1,
+      "explanation": "With “neither/nor,” the verb often agrees with the closer subject. “Outline” is singular, so use “is.”"
+    },
+    {
+      "id": "E3-004",
+      "mode": "english",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Grammar",
+      "skill": "Apostrophes",
+      "trap": "Plural possessive",
+      "text": "The teacher displayed the projects made by several students. Which phrase is correct?",
+      "choices": [
+        "the student's projects",
+        "the students' projects",
+        "the students projects'",
+        "the student projects's"
+      ],
+      "answer": 1,
+      "explanation": "Several students made the projects, so use the plural possessive: students' projects."
+    },
+    {
+      "id": "E3-005",
+      "mode": "english",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Reading Logic",
+      "skill": "Evidence support",
+      "trap": "Choose relevant evidence",
+      "text": "Claim: Short daily review is better than one long review session each week. Which sentence best supports the claim?",
+      "choices": [
+        "Daily review helps students remember information by returning to it many times.",
+        "Some students prefer studying at night.",
+        "Weekly calendars can be colorful.",
+        "Long review sessions require a quiet room."
+      ],
+      "answer": 0,
+      "explanation": "This sentence directly explains why daily review is effective."
+    },
+    {
+      "id": "E3-006",
+      "mode": "english",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Grammar",
+      "skill": "Data as plural academic noun",
+      "trap": "Verb agreement",
+      "text": "Choose the best sentence for formal academic writing.",
+      "choices": [
+        "The data suggests that sleep affects memory.",
+        "The data suggest that sleep affects memory.",
+        "The data is suggesting that sleep affects memory.",
+        "The data has suggests that sleep affects memory."
+      ],
+      "answer": 1,
+      "explanation": "In formal academic writing, “data” is often treated as plural, so “data suggest” is best."
+    },
+    {
+      "id": "E3-007",
+      "mode": "english",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Punctuation",
+      "skill": "Dash for emphasis",
+      "trap": "Nonessential information",
+      "text": "Choose the best sentence.",
+      "choices": [
+        "The final step—reviewing mistakes—is the most important part of practice.",
+        "The final step reviewing mistakes—is the most important part of practice.",
+        "The final step—reviewing mistakes is the most important part of practice.",
+        "The final step reviewing mistakes is—the most important part of practice."
+      ],
+      "answer": 0,
+      "explanation": "The phrase “reviewing mistakes” is extra explanation. A pair of dashes can set it off clearly."
+    },
+    {
+      "id": "E3-008",
+      "mode": "english",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Style",
+      "skill": "Concision",
+      "trap": "Cut empty phrases",
+      "text": "Choose the most concise sentence.",
+      "choices": [
+        "Because the model was inaccurate, the team changed it.",
+        "Due to the fact that the model was inaccurate, the team changed it.",
+        "The reason the team changed the model was because it was inaccurate.",
+        "In view of the fact that the model was inaccurate, the team changed it."
+      ],
+      "answer": 0,
+      "explanation": "Choice A is direct and avoids unnecessary words."
+    },
+    {
+      "id": "E3-009",
+      "mode": "english",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Grammar",
+      "skill": "Who vs. which",
+      "trap": "Use who for people",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "The students which joined the club designed a website.",
+        "The students who joined the club designed a website.",
+        "The students where joined the club designed a website.",
+        "The students when joined the club designed a website."
+      ],
+      "answer": 1,
+      "explanation": "Use “who” for people. “The students who joined...” is correct."
+    },
+    {
+      "id": "E3-010",
+      "mode": "english",
+      "level": 3,
+      "difficulty": 3,
+      "topic": "Vocabulary/Grammar",
+      "skill": "Affect vs. effect",
+      "trap": "Verb vs noun",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "Lack of sleep can effect concentration.",
+        "Lack of sleep can affect concentration.",
+        "Lack of sleep can affects concentration.",
+        "Lack of sleep can effected concentration."
+      ],
+      "answer": 1,
+      "explanation": "“Affect” is usually a verb meaning to influence. Lack of sleep can affect concentration."
+    },
+    {
+      "id": "E4-001",
+      "mode": "english",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Punctuation",
+      "skill": "However as interrupter",
+      "trap": "Comma placement",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "The solution, however, requires more testing.",
+        "The solution however requires, more testing.",
+        "The solution, however requires more testing.",
+        "The solution however, requires more testing."
+      ],
+      "answer": 0,
+      "explanation": "When “however” interrupts a sentence, place commas before and after it."
+    },
+    {
+      "id": "E4-002",
+      "mode": "english",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Grammar",
+      "skill": "No comma between subject and verb",
+      "trap": "Long subject",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "The notebook filled with sketches, belongs to Catherine.",
+        "The notebook filled with sketches belongs to Catherine.",
+        "The notebook, filled with sketches belongs to Catherine.",
+        "The notebook filled with sketches, belong to Catherine."
+      ],
+      "answer": 1,
+      "explanation": "Do not place a comma between the subject and the verb. The subject is “The notebook filled with sketches,” and the verb is “belongs.”"
+    },
+    {
+      "id": "E4-003",
+      "mode": "english",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Transitions",
+      "skill": "Concession/contrast",
+      "trap": "Positive result after obstacle",
+      "text": "The first prototype failed during testing. _____, the team used the failure to improve the next design.",
+      "choices": [
+        "Therefore",
+        "For example",
+        "Nevertheless",
+        "Similarly"
+      ],
+      "answer": 2,
+      "explanation": "The second sentence contrasts with the failure by showing a positive response. “Nevertheless” fits."
+    },
+    {
+      "id": "E4-004",
+      "mode": "english",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Vocabulary",
+      "skill": "Word meaning in context",
+      "trap": "Academic verb",
+      "text": "The weak evidence may undermine the researcher’s argument. “Undermine” most nearly means:",
+      "choices": [
+        "strengthen",
+        "weaken",
+        "repeat",
+        "decorate"
+      ],
+      "answer": 1,
+      "explanation": "To undermine an argument means to weaken it or make it less convincing."
+    },
+    {
+      "id": "E4-005",
+      "mode": "english",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Grammar",
+      "skill": "Logical comparison",
+      "trap": "Compare same type of thing",
+      "text": "Choose the best sentence.",
+      "choices": [
+        "The climate of City A is warmer than City B.",
+        "The climate of City A is warmer than the climate of City B.",
+        "City A's climate is warmer than City B.",
+        "The climate of City A is warmer than in City B."
+      ],
+      "answer": 1,
+      "explanation": "Compare climate with climate, not climate with a city."
+    },
+    {
+      "id": "E4-006",
+      "mode": "english",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Modifiers",
+      "skill": "Avoid misplaced modifier",
+      "trap": "Who found the fossil?",
+      "text": "Choose the clearest sentence.",
+      "choices": [
+        "Buried under layers of rock, the scientist found the fossil.",
+        "The scientist found the fossil buried under layers of rock.",
+        "Buried under layers of rock, the scientist was excited by the fossil.",
+        "The fossil found the scientist buried under layers of rock."
+      ],
+      "answer": 1,
+      "explanation": "The fossil was buried, not the scientist. Choice B makes that clear."
+    },
+    {
+      "id": "E4-007",
+      "mode": "english",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Reading Logic",
+      "skill": "Sentence placement",
+      "trap": "Connect old idea to new idea",
+      "text": "A paragraph describes a new battery that charges quickly. The next sentence says, “This advantage could make electric buses more practical.” What does “This advantage” most likely refer to?",
+      "choices": [
+        "The battery's quick charging ability",
+        "The cost of diesel buses",
+        "The number of passengers",
+        "The size of city streets"
+      ],
+      "answer": 0,
+      "explanation": "“This advantage” refers to the benefit just mentioned: quick charging."
+    },
+    {
+      "id": "E4-008",
+      "mode": "english",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Punctuation",
+      "skill": "Colon after independent clause",
+      "trap": "Do not use colon after a verb alone",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "The study measured three factors: sleep, stress, and screen time.",
+        "The study measured: sleep, stress, and screen time.",
+        "The study measured three factors, sleep, stress, and screen time.",
+        "The study measured three factors; sleep, stress, and screen time."
+      ],
+      "answer": 0,
+      "explanation": "A colon can follow a complete sentence and introduce a list."
+    },
+    {
+      "id": "E4-009",
+      "mode": "english",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Grammar",
+      "skill": "Among vs. between",
+      "trap": "More than two items",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "The prize was divided between the five winners.",
+        "The prize was divided among the five winners.",
+        "The prize was divided during the five winners.",
+        "The prize was divided across from the five winners."
+      ],
+      "answer": 1,
+      "explanation": "Use “among” when talking about more than two people or things."
+    },
+    {
+      "id": "E4-010",
+      "mode": "english",
+      "level": 4,
+      "difficulty": 4,
+      "topic": "Grammar",
+      "skill": "Who vs. whom",
+      "trap": "Subject of the verb",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "The student whom solved the problem explained it.",
+        "The student who solved the problem explained it.",
+        "The student which solved the problem explained it.",
+        "The student whose solved the problem explained it."
+      ],
+      "answer": 1,
+      "explanation": "The pronoun is the subject of “solved,” so use “who.”"
+    },
+    {
+      "id": "E5-001",
+      "mode": "english",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Transitions",
+      "skill": "Cause and effect",
+      "trap": "Precise logical relationship",
+      "text": "The telescope collected more light than previous models. _____, it allowed astronomers to observe fainter objects.",
+      "choices": [
+        "Consequently",
+        "Nevertheless",
+        "In contrast",
+        "For example"
+      ],
+      "answer": 0,
+      "explanation": "The second sentence is a result of the first. “Consequently” means as a result."
+    },
+    {
+      "id": "E5-002",
+      "mode": "english",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Style",
+      "skill": "Formal precision",
+      "trap": "Avoid vague wording",
+      "text": "Choose the sentence that is most precise and formal.",
+      "choices": [
+        "The results were kind of good for the team.",
+        "The results were okay and stuff.",
+        "The results provided strong support for the team's hypothesis.",
+        "The team got some nice results."
+      ],
+      "answer": 2,
+      "explanation": "Choice C is specific, formal, and clear."
+    },
+    {
+      "id": "E5-003",
+      "mode": "english",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Rhetorical Synthesis",
+      "skill": "Use notes for purpose",
+      "trap": "Select only relevant information",
+      "text": "A student has these notes:\n- Solar panels convert sunlight into electricity.\n- Some schools install solar panels on rooftops.\n- Solar panels can reduce electricity costs.\n\nThe student wants to explain one benefit for schools. Which sentence best uses the notes?",
+      "choices": [
+        "Solar panels are usually placed where sunlight is available.",
+        "By installing rooftop solar panels, schools may reduce electricity costs.",
+        "Electricity can come from many sources, including sunlight.",
+        "Some rooftops are larger than others."
+      ],
+      "answer": 1,
+      "explanation": "The goal is to explain one benefit for schools. Reducing electricity costs is a clear benefit."
+    },
+    {
+      "id": "E5-004",
+      "mode": "english",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Vocabulary",
+      "skill": "Word meaning in context",
+      "trap": "Academic support verb",
+      "text": "The new evidence helped bolster the historian’s claim. “Bolster” most nearly means:",
+      "choices": [
+        "support",
+        "hide",
+        "question",
+        "replace"
+      ],
+      "answer": 0,
+      "explanation": "Bolster means strengthen or support."
+    },
+    {
+      "id": "E5-005",
+      "mode": "english",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Reading Logic",
+      "skill": "Best conclusion",
+      "trap": "Synthesize the paragraph",
+      "text": "A paragraph explains that sleep improves memory, attention, and emotional control. Which conclusion best fits?",
+      "choices": [
+        "Sleep is only useful for athletes.",
+        "For these reasons, healthy sleep is important for learning.",
+        "Some people prefer studying at night.",
+        "Memory is one part of learning."
+      ],
+      "answer": 1,
+      "explanation": "The paragraph lists several learning benefits of sleep, so the best conclusion summarizes that sleep supports learning."
+    },
+    {
+      "id": "E5-006",
+      "mode": "english",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Punctuation",
+      "skill": "Nonessential clause",
+      "trap": "Comma pair",
+      "text": "Choose the correct sentence.",
+      "choices": [
+        "The novel, which Catherine wrote last year, includes several original worlds.",
+        "The novel which Catherine wrote last year, includes several original worlds.",
+        "The novel, which Catherine wrote last year includes several original worlds.",
+        "The novel which, Catherine wrote last year, includes several original worlds."
+      ],
+      "answer": 0,
+      "explanation": "The phrase “which Catherine wrote last year” is extra information, so it should be set off with commas."
+    },
+    {
+      "id": "E5-007",
+      "mode": "english",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Transitions",
+      "skill": "Concession",
+      "trap": "Unexpected continuation",
+      "text": "The robot's first attempt was slow. _____, it completed the task accurately.",
+      "choices": [
+        "Even so",
+        "For example",
+        "Therefore",
+        "Similarly"
+      ],
+      "answer": 0,
+      "explanation": "“Even so” shows that despite being slow, the robot still succeeded."
+    },
+    {
+      "id": "E5-008",
+      "mode": "english",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Grammar",
+      "skill": "Not only/but also parallelism",
+      "trap": "Match grammatical forms",
+      "text": "Choose the best sentence.",
+      "choices": [
+        "The program not only teaches algebra but also how to review mistakes.",
+        "The program teaches not only algebra but also mistake review.",
+        "The program not only algebra teaches but also reviews mistakes.",
+        "Not only the program teaches algebra but also mistake review."
+      ],
+      "answer": 1,
+      "explanation": "Choice B keeps the two objects parallel: algebra and mistake review."
+    },
+    {
+      "id": "E5-009",
+      "mode": "english",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Reading Logic",
+      "skill": "Strengthen the claim",
+      "trap": "Relevant evidence",
+      "text": "Claim: Students learn more when feedback is immediate. Which evidence best supports the claim?",
+      "choices": [
+        "A study found that students corrected more errors when explanations appeared right after each answer.",
+        "Some students like colorful websites.",
+        "Many exams are taken on computers.",
+        "Teachers often prepare lessons before class."
+      ],
+      "answer": 0,
+      "explanation": "This evidence directly connects immediate explanations with correcting more errors."
+    },
+    {
+      "id": "E5-010",
+      "mode": "english",
+      "level": 5,
+      "difficulty": 5,
+      "topic": "Grammar",
+      "skill": "Verb tense consistency",
+      "trap": "Keep timeline clear",
+      "text": "Choose the best sentence.",
+      "choices": [
+        "After the team tested the app, it revises the design.",
+        "After the team tested the app, it revised the design.",
+        "After the team tests the app, it revised the design.",
+        "After the team had tested the app, it revising the design."
+      ],
+      "answer": 1,
+      "explanation": "Both actions happened in the past, so “tested” and “revised” are consistent."
+    }
+  ]
+};
+
+    const LEVELS = [
+      { name: "Foundation Gate", subtitle: "Build clean basics.", target: "Avoid easy lost points.", roundSize: 8 },
+      { name: "Pattern Gate", subtitle: "Recognize common SAT moves.", target: "See the type before solving.", roundSize: 8 },
+      { name: "Module 2 Gate", subtitle: "Train harder multi-step thinking.", target: "Slow down and solve accurately.", roundSize: 10 },
+      { name: "Trap Gate", subtitle: "Defeat wording and logic traps.", target: "Catch the hidden mistake.", roundSize: 10 },
+      { name: "Boss Challenge", subtitle: "Mixed hard quest.", target: "Stay calm under pressure.", roundSize: 12 }
+    ];
+
+    const STORAGE_KEY = "SAT_QUEST_V2_CATHERINE_PROGRESS";
+
+    let progress = loadProgress();
+    let currentMode = "math";
+    let currentLevel = 1;
+    let roundQuestions = [];
+    let currentIndex = 0;
+    let answered = false;
+    let sessionXP = 0;
+    let sessionCorrect = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let roundMistakes = [];
+    let sessionBadges = [];
+
+    const screens = ["startScreen", "modeScreen", "levelScreen", "gameScreen", "finalScreen", "mistakeScreen"];
+
+    function defaultProgress() {
+      return {
+        totalXP: 0,
+        focusXP: 0,
+        badges: [],
+        modes: {
+          math: { unlockedLevel: 1, completed: {} },
+          english: { unlockedLevel: 1, completed: {} }
+        },
+        mistakeBank: []
+      };
+    }
+
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return defaultProgress();
+        const parsed = JSON.parse(saved);
+        return { ...defaultProgress(), ...parsed };
+      } catch (e) {
+        return defaultProgress();
+      }
+    }
+
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      refreshHomeStats();
+    }
+
+    function resetProgress() {
+      const ok = confirm("Reset all saved XP, badges, levels, and mistakes on this browser?");
+      if (!ok) return;
+      progress = defaultProgress();
+      saveProgress();
+      toast("Progress reset. Fresh quest started.");
+      showScreen("startScreen");
+    }
+
+    function showScreen(id) {
+      screens.forEach(s => document.getElementById(s).classList.toggle("active", s === id));
+      if (id === "startScreen") refreshHomeStats();
+    }
+
+    function refreshHomeStats() {
+      document.getElementById("homeXP").textContent = `${progress.totalXP + progress.focusXP} XP`;
+      document.getElementById("homeMath").textContent = `Math Lv. ${progress.modes.math.unlockedLevel}`;
+      document.getElementById("homeEnglish").textContent = `English Lv. ${progress.modes.english.unlockedLevel}`;
+      document.getElementById("homeBadges").textContent = `${progress.badges.length} badges`;
+      document.getElementById("mathCount").textContent = `${questionBank.math.length} questions`;
+      document.getElementById("englishCount").textContent = `${questionBank.english.length} questions`;
+    }
+
+    function selectMode(mode) {
+      currentMode = mode;
+      const modeName = mode === "math" ? "Math Module 2 Path" : "SAT English Booster Path";
+      document.getElementById("levelModeTag").textContent = modeName;
+      document.getElementById("levelTitle").textContent = mode === "math" ? "Math Module 2 Challenge" : "SAT English Booster";
+      document.getElementById("levelIntro").textContent = mode === "math"
+        ? "Math is the priority path. Clear five levels from foundations to Boss Challenge. The goal is better Module 2 accuracy."
+        : "English Booster trains vocabulary, grammar, transitions, and reading logic with clear explanations.";
+      renderLevelMap();
+      showScreen("levelScreen");
+    }
+
+    function renderLevelMap() {
+      const grid = document.getElementById("levelGrid");
+      grid.innerHTML = "";
+      const unlocked = progress.modes[currentMode].unlockedLevel;
+
+      LEVELS.forEach((lv, index) => {
+        const level = index + 1;
+        const count = questionBank[currentMode].filter(q => q.level === level).length;
+        const completed = progress.modes[currentMode].completed[level];
+        const card = document.createElement("article");
+        const isUnlocked = level <= unlocked;
+        card.className = `level-card ${isUnlocked ? "unlocked" : "locked"}`;
+        card.innerHTML = `
+          <div class="level-num">${level}</div>
+          <h3>${lv.name}</h3>
+          <p>${lv.subtitle}</p>
+          <p><strong>Focus:</strong> ${lv.target}</p>
+          <div class="chip-row">
+            <span class="chip cyan">${count} bank questions</span>
+            <span class="chip gold">${lv.roundSize} per run</span>
+            ${completed ? `<span class="chip green">Best: ${completed.bestAccuracy}%</span>` : `<span class="chip">Not cleared</span>`}
+          </div>
+        `;
+        if (isUnlocked) {
+          card.style.cursor = "pointer";
+          card.onclick = () => startLevel(level);
+        } else {
+          card.onclick = () => toast("Clear the previous level to unlock this gate.");
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    function startLevel(level) {
+      currentLevel = level;
+      const source = questionBank[currentMode].filter(q => q.level === level);
+      const size = Math.min(LEVELS[level - 1].roundSize, source.length);
+      roundQuestions = shuffle([...source]).slice(0, size);
+      currentIndex = 0;
+      answered = false;
+      sessionXP = 0;
+      sessionCorrect = 0;
+      streak = 0;
+      bestStreak = 0;
+      roundMistakes = [];
+      sessionBadges = [];
+      showScreen("gameScreen");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const q = roundQuestions[currentIndex];
+      const levelMeta = LEVELS[currentLevel - 1];
+
+      document.getElementById("hudMode").textContent = currentMode === "math" ? `Math Lv. ${currentLevel}` : `English Lv. ${currentLevel}`;
+      document.getElementById("hudXP").textContent = `${sessionXP} XP`;
+      document.getElementById("hudStreak").textContent = streak;
+      document.getElementById("gateLabel").textContent = `${levelMeta.name} · Gate ${currentIndex + 1}/${roundQuestions.length}`;
+      document.getElementById("difficultyLabel").textContent = `Difficulty ${q.difficulty}/5`;
+      document.getElementById("topicLabel").textContent = q.topic;
+      document.getElementById("skillLabel").textContent = q.skill;
+      document.getElementById("trapLabel").textContent = `Trap: ${q.trap}`;
+      document.getElementById("questionText").textContent = q.text;
+
+      const progressPercent = Math.round((currentIndex / roundQuestions.length) * 100);
+      document.getElementById("progressFill").style.width = `${progressPercent}%`;
+
+      const answers = document.getElementById("answers");
+      answers.innerHTML = "";
+      q.choices.forEach((choice, index) => {
+        const btn = document.createElement("button");
+        btn.className = "answer-btn";
+        btn.innerHTML = `<span class="answer-letter">${String.fromCharCode(65 + index)}</span>${choice}`;
+        btn.onclick = (event) => chooseAnswer(index, event);
+        answers.appendChild(btn);
+      });
+
+      const feedback = document.getElementById("feedbackBox");
+      feedback.className = "feedback";
+      document.getElementById("feedbackTitle").textContent = "";
+      document.getElementById("feedbackText").textContent = "";
+
+      document.getElementById("nextBtn").disabled = true;
+      updateMissionPanel();
+      renderBadges();
+    }
+
+    function chooseAnswer(selectedIndex, event) {
+      if (answered) return;
+      answered = true;
+
+      const q = roundQuestions[currentIndex];
+      const isCorrect = selectedIndex === q.answer;
+      const buttons = document.querySelectorAll(".answer-btn");
+
+      buttons.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === q.answer) btn.classList.add("correct");
+        if (index === selectedIndex && !isCorrect) btn.classList.add("wrong");
+      });
+
+      if (isCorrect) {
+        sessionCorrect++;
+        streak++;
+        bestStreak = Math.max(bestStreak, streak);
+        const baseXP = 8 + q.difficulty * 4;
+        const streakBonus = streak >= 3 ? 5 : 0;
+        const gain = baseXP + streakBonus;
+        sessionXP += gain;
+        showFeedback(true, `Correct · +${gain} XP`, q.explanation);
+        sparkleBurst(event.clientX || window.innerWidth / 2, event.clientY || window.innerHeight / 2);
+        if (streak === 3) addSessionBadge("🔥 Streak Flame");
+      } else {
+        streak = 0;
+        sessionXP += 2;
+        const mistake = {
+          uid: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          id: q.id,
+          mode: q.mode,
+          level: q.level,
+          topic: q.topic,
+          skill: q.skill,
+          trap: q.trap,
+          question: q.text,
+          chosen: q.choices[selectedIndex],
+          correct: q.choices[q.answer],
+          explanation: q.explanation,
+          mastered: false,
+          date: new Date().toISOString()
+        };
+        roundMistakes.push(mistake);
+        showFeedback(false, "Not yet · saved to Mistake Lab · +2 XP", q.explanation);
+        addSessionBadge("🧪 Mistake Hunter");
+      }
+
+      unlockSessionBadges();
+      document.getElementById("progressFill").style.width = `${Math.round(((currentIndex + 1) / roundQuestions.length) * 100)}%`;
+      document.getElementById("hudXP").textContent = `${sessionXP} XP`;
+      document.getElementById("hudStreak").textContent = streak;
+      document.getElementById("nextBtn").disabled = false;
+      updateMissionPanel();
+      renderBadges();
+    }
+
+    function showFeedback(good, title, text) {
+      const box = document.getElementById("feedbackBox");
+      box.className = `feedback show ${good ? "good" : "bad"}`;
+      document.getElementById("feedbackTitle").textContent = title;
+      document.getElementById("feedbackText").textContent = text;
+    }
+
+    function nextQuestion() {
+      if (currentIndex < roundQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        completeLevel();
+      }
+    }
+
+    function completeLevel() {
+      const accuracy = Math.round((sessionCorrect / roundQuestions.length) * 100);
+      const modeProg = progress.modes[currentMode];
+      const oldRecord = modeProg.completed[currentLevel];
+
+      modeProg.completed[currentLevel] = {
+        bestAccuracy: oldRecord ? Math.max(oldRecord.bestAccuracy, accuracy) : accuracy,
+        lastAccuracy: accuracy,
+        completedAt: new Date().toISOString()
+      };
+
+      if (currentLevel < 5 && modeProg.unlockedLevel < currentLevel + 1) {
+        modeProg.unlockedLevel = currentLevel + 1;
+        addGlobalBadge(`🔓 ${currentMode === "math" ? "Math" : "English"} Level ${currentLevel + 1} Unlocked`);
+      }
+
+      if (accuracy >= 80) addGlobalBadge(`🏅 ${currentMode === "math" ? "Math" : "English"} Lv.${currentLevel} Clear`);
+      if (currentMode === "math" && currentLevel === 5 && accuracy >= 80) addGlobalBadge("👑 Module 2 Boss Clear");
+      if (currentMode === "english" && currentLevel === 5 && accuracy >= 80) addGlobalBadge("📚 English Boss Clear");
+
+      progress.totalXP += sessionXP;
+      progress.mistakeBank.push(...roundMistakes);
+      saveProgress();
+
+      document.getElementById("finalTitle").textContent = `${LEVELS[currentLevel - 1].name} Complete`;
+      document.getElementById("finalXP").textContent = sessionXP;
+      document.getElementById("finalAccuracy").textContent = `${accuracy}%`;
+      document.getElementById("finalCorrect").textContent = `${sessionCorrect}/${roundQuestions.length}`;
+      document.getElementById("finalUnlocked").textContent = `${currentMode === "math" ? "Math" : "English"} Lv. ${modeProg.unlockedLevel}`;
+
+      let msg = "";
+      if (accuracy >= 90) {
+        msg = "Excellent accuracy. Next step: replay later under a timer and explain each solution out loud.";
+      } else if (accuracy >= 80) {
+        msg = "Strong clear. Keep going. Review the small mistakes so they do not repeat in Module 2.";
+      } else if (accuracy >= 60) {
+        msg = "Good training data. The level is unlocked, but Catherine should review mistakes before moving too fast.";
+      } else {
+        msg = "This round revealed important gaps. Do not rush. Master the Mistake Lab, then replay this level.";
+      }
+      document.getElementById("finalMessage").textContent = msg;
+
+      renderRoundReview();
+      showScreen("finalScreen");
+    }
+
+    function renderRoundReview() {
+      const list = document.getElementById("roundReviewList");
+      list.innerHTML = "";
+      if (roundMistakes.length === 0) {
+        list.innerHTML = `<div class="empty-review">No mistakes this round. Great work. To make it even stronger, Catherine should explain every solution in simple English.</div>`;
+        return;
+      }
+      roundMistakes.forEach(m => list.appendChild(createMistakeCard(m, true)));
+    }
+
+    function openMistakeLab() {
+      renderFullMistakeLab();
+      showScreen("mistakeScreen");
+    }
+
+    function renderFullMistakeLab() {
+      const list = document.getElementById("fullMistakeList");
+      list.innerHTML = "";
+
+      const mistakes = progress.mistakeBank.slice().reverse();
+
+      if (mistakes.length === 0) {
+        list.innerHTML = `<div class="empty-review">No saved mistakes yet. Start a quest, answer questions, and the game will build a review list automatically.</div>`;
+        return;
+      }
+
+      mistakes.forEach(m => list.appendChild(createMistakeCard(m, false)));
+    }
+
+    function createMistakeCard(m, isRoundOnly) {
+      const card = document.createElement("article");
+      card.className = `review-card ${m.mastered ? "mastered" : ""}`;
+      card.innerHTML = `
+        <div class="review-meta">${m.mode.toUpperCase()} · Level ${m.level} · ${m.topic} · ${m.skill}</div>
+        <h4>${escapeHTML(m.question)}</h4>
+        <p><strong>Trap:</strong> ${escapeHTML(m.trap)}</p>
+        <p><strong>Your answer:</strong> ${escapeHTML(m.chosen)}</p>
+        <p><strong>Correct answer:</strong> ${escapeHTML(m.correct)}</p>
+        <p><strong>Simple explanation:</strong> ${escapeHTML(m.explanation)}</p>
+        <button class="small-btn" ${m.mastered ? "disabled" : ""}>
+          ${m.mastered ? "Mastered ✓" : "I understand now · +5 Focus XP"}
+        </button>
+      `;
+      const btn = card.querySelector("button");
+      btn.onclick = () => masterMistake(m.uid, card, btn, isRoundOnly);
+      return card;
+    }
+
+    function masterMistake(uid, card, btn, isRoundOnly) {
+      const target = progress.mistakeBank.find(m => m.uid === uid);
+      if (target && !target.mastered) {
+        target.mastered = true;
+        progress.focusXP += 5;
+        addGlobalBadge("⚗️ Review Alchemist");
+        saveProgress();
+      }
+      if (!isRoundOnly) {
+        card.classList.add("mastered");
+        btn.textContent = "Mastered ✓";
+        btn.disabled = true;
+      } else {
+        card.classList.add("mastered");
+        btn.textContent = "Mastered ✓";
+        btn.disabled = true;
+      }
+      toast("+5 Focus XP. Mistake turned into mastery.");
+    }
+
+    function clearMistakes() {
+      const ok = confirm("Clear all saved mistakes? XP and levels will stay.");
+      if (!ok) return;
+      progress.mistakeBank = [];
+      saveProgress();
+      renderFullMistakeLab();
+      toast("Mistake Lab cleared.");
+    }
+
+    function replayLevel() {
+      startLevel(currentLevel);
+    }
+
+    function returnToLevels() {
+      renderLevelMap();
+      showScreen("levelScreen");
+    }
+
+    function addSessionBadge(name) {
+      if (!sessionBadges.includes(name)) sessionBadges.push(name);
+    }
+
+    function unlockSessionBadges() {
+      if (sessionCorrect >= 3 && currentMode === "math") addSessionBadge("∑ Math Spark");
+      if (sessionCorrect >= 3 && currentMode === "english") addSessionBadge("✦ Grammar Spark");
+      if (sessionCorrect >= 7) addSessionBadge("🚀 Accuracy Climber");
+      if (bestStreak >= 5) addSessionBadge("🔥 Five-Streak Flame");
+    }
+
+    function addGlobalBadge(name) {
+      if (!progress.badges.includes(name)) progress.badges.push(name);
+    }
+
+    function renderBadges() {
+      const area = document.getElementById("badgeArea");
+      area.innerHTML = "";
+      const all = [...new Set([...sessionBadges, ...progress.badges.slice(-4)])];
+      if (all.length === 0) {
+        area.innerHTML = `<span class="chip">No badges yet</span>`;
+        return;
+      }
+      all.forEach(b => {
+        const el = document.createElement("span");
+        el.className = "chip gold";
+        el.textContent = b;
+        area.appendChild(el);
+      });
+    }
+
+    function updateMissionPanel() {
+      const accuracy = currentIndex + (answered ? 1 : 0) > 0
+        ? Math.round((sessionCorrect / (currentIndex + (answered ? 1 : 0))) * 100)
+        : 0;
+      document.getElementById("missionAccuracy").classList.toggle("done", accuracy >= 80 && answered);
+      document.getElementById("missionStreak").classList.toggle("done", bestStreak >= 3);
+      document.getElementById("missionReview").classList.toggle("done", roundMistakes.length > 0);
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function toast(message) {
+      const box = document.getElementById("toast");
+      box.textContent = message;
+      box.classList.add("show");
+      setTimeout(() => box.classList.remove("show"), 2200);
+    }
+
+    function sparkleBurst(x, y) {
+      for (let i = 0; i < 14; i++) {
+        const s = document.createElement("div");
+        s.className = "sparkle";
+        s.style.left = `${x}px`;
+        s.style.top = `${y}px`;
+        s.style.setProperty("--dx", `${(Math.random() - 0.5) * 180}px`);
+        s.style.setProperty("--dy", `${(Math.random() - 0.5) * 180}px`);
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 800);
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    refreshHomeStats();
+  </script>
+</body>
+</html>
